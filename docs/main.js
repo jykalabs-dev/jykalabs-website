@@ -1,4 +1,4 @@
-// jykalabs.com: theme toggle, the hero product tabs, small scroll motion, and the contact form (checks the message,
+// jykalabs.com: theme toggle, the phone menu, the About page's print button and contents, and the contact form (checks the message,
 // sends it to Web3Forms, shows what happened in place, and never loses what the person wrote).
 // No cookies: the only thing stored is the theme choice, in this browser's localStorage.
 (function () {
@@ -37,79 +37,52 @@
     });
   }
 
-  // ---------- Hero: product tabs ----------
-  var tabs = Array.prototype.slice.call(document.querySelectorAll('[data-stage-tabs] [role="tab"]'));
-  if (tabs.length) {
-    document.querySelector("[data-stage-tabs]").hidden = false;
-    var selectTab = function (index, focus) {
-      tabs.forEach(function (tab, i) {
-        var on = i === index;
-        var panel = document.getElementById(tab.getAttribute("aria-controls"));
-        tab.setAttribute("aria-selected", on ? "true" : "false");
-        tab.tabIndex = on ? 0 : -1;
-        if (on && panel.hidden) {
-          panel.hidden = false;
-          panel.classList.remove("is-entering");
-          void panel.offsetWidth; // restart the entrance
-          panel.classList.add("is-entering");
-        } else if (!on) {
-          panel.hidden = true;
-        }
-      });
-      if (focus) tabs[index].focus();
+  // ---------- Phone menu: a <details> that works without JavaScript; this closes it after a choice ----------
+  var menu = document.querySelector(".menu");
+  if (menu) {
+    var closeMenu = function (refocus) {
+      if (!menu.open) return;
+      menu.open = false;
+      if (refocus) menu.querySelector("summary").focus();
     };
-    tabs.forEach(function (tab, i) {
-      tab.addEventListener("click", function () { selectTab(i, false); });
-      tab.addEventListener("keydown", function (event) {
-        var next = null;
-        if (event.key === "ArrowRight") next = (i + 1) % tabs.length;
-        else if (event.key === "ArrowLeft") next = (i - 1 + tabs.length) % tabs.length;
-        else if (event.key === "Home") next = 0;
-        else if (event.key === "End") next = tabs.length - 1;
-        if (next !== null) { event.preventDefault(); selectTab(next, true); }
-      });
+    menu.addEventListener("click", function (event) {
+      if (event.target.closest && event.target.closest("a")) closeMenu(false);
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") closeMenu(true);
+    });
+    document.addEventListener("click", function (event) {
+      if (!menu.contains(event.target)) closeMenu(false);
     });
   }
 
-  // ---------- Scroll motion: reveal once, and play the city video only when visible ----------
-  var revealables = document.querySelectorAll("[data-reveal], [data-wipe]");
-  if ("IntersectionObserver" in window && !reduceMotion) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) { entry.target.classList.add("is-in"); io.unobserve(entry.target); }
-      });
-    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.12 });
-    revealables.forEach(function (el) { io.observe(el); });
-  } else {
-    revealables.forEach(function (el) { el.classList.add("is-in"); });
+  // ---------- About: print button, and the contents list marks the section being read ----------
+  var printButton = document.querySelector("[data-print]");
+  if (printButton && typeof window.print === "function") {
+    printButton.hidden = false;
+    printButton.addEventListener("click", function () { window.print(); });
   }
 
-  var video = document.querySelector("[data-ambient]");
-  var videoToggle = document.querySelector("[data-ambient-toggle]");
-  var saveData = navigator.connection && navigator.connection.saveData;
-  if (video && videoToggle && !reduceMotion && !saveData && "IntersectionObserver" in window) {
-    var userPaused = false;
-    var setPlaying = function (on) {
-      videoToggle.setAttribute("aria-pressed", on ? "true" : "false");
-      videoToggle.setAttribute("aria-label", on ? "Pause background video" : "Play background video");
-    };
-    var play = function () {
-      var p = video.play();
-      if (p && p.then) p.then(function () { setPlaying(true); }).catch(function () { setPlaying(false); });
-    };
-    new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting && !userPaused) play();
-        else if (!entry.isIntersecting) video.pause();
+  var tocLinks = Array.prototype.slice.call(document.querySelectorAll('.toc a[href^="#"]'));
+  if (tocLinks.length && "IntersectionObserver" in window) {
+    var sections = tocLinks.map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); });
+    var markCurrent = function (id) {
+      tocLinks.forEach(function (a) {
+        if (a.getAttribute("href") === "#" + id) a.setAttribute("aria-current", "true");
+        else a.removeAttribute("aria-current");
       });
-    }, { threshold: 0.25 }).observe(video);
-    videoToggle.addEventListener("click", function () {
-      if (video.paused) { userPaused = false; play(); }
-      else { userPaused = true; video.pause(); setPlaying(false); }
-    });
-    videoToggle.hidden = false;
+    };
+    var visible = {};
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) { visible[entry.target.id] = entry.isIntersecting; });
+      // The first section, in page order, that is in the reading band.
+      for (var k = 0; k < sections.length; k++) {
+        if (sections[k] && visible[sections[k].id]) { markCurrent(sections[k].id); return; }
+      }
+    }, { rootMargin: "-80px 0px -55% 0px" });
+    sections.forEach(function (el) { if (el) spy.observe(el); });
+    markCurrent(sections[0] && sections[0].id);
   }
-  // With reduced motion or data saver on, the still photo (the poster) is shown and the video never downloads.
 
   // ---------- Contact form ----------
   var form = document.getElementById("contact-form");
