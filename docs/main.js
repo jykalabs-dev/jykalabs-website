@@ -5,7 +5,7 @@
   "use strict";
 
   var SUPPORT_EMAIL = "support@jykalabs.com";
-  var TOPICS = ["Build a product with us", "Partnership or investment", "Joining Jyka Labs", "Our products", "Something else"];
+  var TOPICS = ["Our products", "Partnership or investment", "Joining Jyka Labs", "Something else"];
   var MESSAGE_MIN = 10;
   var MESSAGE_MAX = 5000;
   var TIMEOUT_MS = 20000;
