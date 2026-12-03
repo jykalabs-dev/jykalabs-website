@@ -1,13 +1,13 @@
 # jykalabs.com
 
-The Jyka Labs company website: a home page and an About page, served by GitHub Pages from the `docs/` folder of `main`, at the custom domain jykalabs.com.
+The Jyka Labs company website: one static page, served by GitHub Pages from the `docs/` folder of `main`, at the custom domain jykalabs.com.
 
-- `docs/index.html` (home), `docs/about/index.html` (About, a printable fact sheet), `docs/styles.css`, `docs/main.js`: the site. `docs/thanks.html` and `docs/404.html` share the header and footer. No build step, no dependencies.
+- `docs/index.html`, `docs/styles.css`, `docs/main.js`: the site. No build step, no dependencies.
 - `docs/fonts/`: Plus Jakarta Sans (headings), Inter (text) and JetBrains Mono (labels), self-hosted, all SIL Open Font License (the `*-OFL.txt` files).
-- `founder/`: the brand review, the content brief and the approved mocks (not published, not committed).
+- `docs/media/`: illustrative photos and the city loop, generated with Higgsfield on 15 Nov 2026 (see `DESIGN.md`).
+- `founder/brand.md`: the brand review, voice rules and logo brief (not published).
 - `docs/robots.txt`, `docs/sitemap.xml`: for search engines. `docs/og-image.png`: the share image, rendered from `brand/og.html`.
 - `tools/check-contrast.mjs`: re-checks every colour pair in `docs/styles.css` against WCAG AA (`node tools/check-contrast.mjs`).
-- `tools/check-site.mjs`: checks every page's ids, internal links, anchors and assets, the contact form's endpoint, fields and topics, the approved titles and share tags, unused media and banned words (`node tools/check-site.mjs`). Run both before every push.
 - `docs/CNAME`: the custom domain. `docs/.nojekyll`: serve files as they are.
 - `PRODUCT.md`, `.impeccable/`: design notes; not published (only `docs/` is served).
 
