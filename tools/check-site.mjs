@@ -79,7 +79,7 @@ for (const n of ["access_key", "subject", "from_name", "redirect", "botcheck", "
 }
 if (!/name="redirect" value="https:\/\/jykalabs\.com\/thanks\.html"/.test(form)) fail("index.html: the no-JavaScript redirect changed");
 const topics = [...form.matchAll(/<option>([^<]+)<\/option>/g)].map((m) => m[1]);
-const TOPICS = ["Our products", "Partnership or investment", "Joining Jyka Labs", "Something else"];
+const TOPICS = ["Product enquiries", "Partnerships and investment", "Careers", "Something else"];
 if (topics.join("|") !== TOPICS.join("|")) fail(`index.html: topics changed (${topics.join(", ")})`);
 for (const m of homeHtml.matchAll(/data-topic="([^"]+)"/g)) if (!TOPICS.includes(m[1])) fail(`index.html: data-topic "${m[1]}" is not a form topic`);
 if (!form.includes("We use your details only to reply to your message.")) fail("index.html: the privacy line under the form changed");
@@ -105,13 +105,14 @@ const expectHead = (file, want) => {
 };
 const HOME_DESC = "Jyka Labs LLP is an Indian product company. We study work still done on paper and by phone call, and build software products for it: OneMuster and ThandiMandi.";
 const OG = "https://jykalabs.com/og-image.png?v=4";
+const HEADLINE = "Software for work that still runs on paper and phone calls";
 expectHead(home, {
-  title: "Jyka Labs | Software for work still done on paper",
+  title: `Jyka Labs | ${HEADLINE}`,
   description: HOME_DESC,
-  "og:title": "Jyka Labs: software for work still done on paper and phone calls",
+  "og:title": `Jyka Labs | ${HEADLINE}`,
   "og:description": "An Indian product company. We study how everyday work is done and build software products for it: OneMuster and ThandiMandi.",
-  "og:image:alt": "Jyka Labs: software for work still done on paper and phone calls.",
-  "twitter:title": "Jyka Labs: software for work still done on paper and phone calls",
+  "og:image:alt": `Jyka Labs | ${HEADLINE}`,
+  "twitter:title": `Jyka Labs | ${HEADLINE}`,
   "twitter:description": "An Indian product company. We study how everyday work is done and build software products for it: OneMuster and ThandiMandi.",
   "og:image": OG,
   "twitter:image": OG,
@@ -162,7 +163,7 @@ if (existsSync(about)) {
   const aboutText = plain(read(about));
   const PRIVACY = [
     ["readings only at the moment of a check", /only at the moment of a check, never in the background/],
-    ["Wi-Fi networks and towers stored as one-way codes", /one-way codes/],
+    ["Wi-Fi networks and towers stored as scrambled codes", /scrambled codes that cannot be turned back into names/],
     ["a guard can say no to the face check", /say no to the face check/],
   ];
   for (const [what, re] of PRIVACY) if (re.test(homeText) && !re.test(aboutText)) fail(`about/index.html: presence check is missing the privacy statement "${what}" that home makes`);
@@ -176,6 +177,33 @@ for (const page of pages) {
   const before = html.slice(0, menuAt);
   const navOpen = (before.match(/<nav\b/g) || []).length - (before.match(/<\/nav>/g) || []).length;
   if (navOpen < 1) fail(`${rel(page)}: the phone menu is not inside a <nav> landmark`);
+}
+
+// ---------- Fix round decisions (lead, 4 Dec 2026) ----------
+if (/<form[^>]*\snovalidate/.test(form)) fail("index.html: novalidate must be added by main.js, so the form validates natively without JavaScript");
+if (/\sid="company"/.test(homeHtml) || /href="[^"]*#company"/.test(pages.map(read).join(""))) fail("index.html: the company strip and links to it should be gone");
+if (/class="audience[^"]*is-selected/.test(homeHtml)) fail("index.html: the selected contact card is marked by main.js, not in the HTML");
+if (/<b>Network<\/b>/.test(homeHtml)) fail("index.html: the Network row was cut from Built for how India works");
+const homePlain = existsSync(home) ? plain(read(home)) : "";
+const aboutPlain = existsSync(about) ? plain(read(about)) : "";
+if (!/<h1[^>]*>Software for work that still runs on paper and phone calls<\/h1>/.test(homeHtml)) fail("index.html: the h1 must read the headline with no full stop");
+if (!/>We start with how the work is done today<\/h2>/.test(homeHtml)) fail("index.html: What we do heading must have no full stop");
+const MUST = [
+  [home, homePlain, "OneMuster puts attendance and patrols on the guard's own phone and shows the agency and the society the same record."],
+  [home, homePlain, "ThandiMandi turns a cold room need into one clear requirement that a few companies answer."],
+  [home, homePlain, "Two products, each built for one industry. We design, build and run both ourselves; we do not take on software projects for other companies."],
+  [home, homePlain, "A presence check with no extra hardware: only the guard's phone and a printed QR sticker (below)."],
+  [home, homePlain, "How the presence check works"],
+  [home, homePlain, "Tell us about your work. We build phone apps that work offline, web consoles and the servers behind them."],
+  [about, aboutPlain, "Built in TypeScript: React Native (Expo) for the Android app, Next.js for the web console, NestJS and PostgreSQL on the server."],
+  [about, aboutPlain, "jykalabs.com · Jyka Labs LLP · support@jykalabs.com"],
+];
+for (const [file, text, want] of MUST) if (!text.includes(want)) fail(`${rel(file)}: missing "${want}"`);
+for (const [file, text] of [[home, homePlain], [about, aboutPlain]]) {
+  for (const want of ["air pressure (which tells one floor from another), and compares them with readings a supervisor took at the post when it was set up.", "Our server then checks each record a second time. If anything does not match, a supervisor decides.", "Wi-Fi networks and towers are stored as scrambled codes that cannot be turned back into names."]) {
+    if (!text.includes(want)) fail(`${rel(file)}: missing presence-check wording "${want.slice(0, 50)}…"`);
+  }
+  if (/one-way codes|The server checks every record again/.test(text)) fail(`${rel(file)}: old presence-check wording is still there`);
 }
 
 if (failures.length) {

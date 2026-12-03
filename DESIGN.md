@@ -32,7 +32,7 @@ The dark theme's links and buttons use a slightly lighter copper than the logo's
 
 ## Type
 
-Plus Jakarta Sans 600/700 at -0.03em for headings (hero -0.035em). Inter 400/500 for text. JetBrains Mono 500 only for status pills and the character counter (data, not decoration). All OFL, self-hosted in `docs/fonts/` (not from Google Fonts, so visitors' addresses aren't sent to a third party).
+Plus Jakarta Sans 600/700 at -0.03em for headings (hero -0.035em). Inter 400/500 for text. JetBrains Mono 500 only for status pills (0.75rem, uppercase) and the character counter (data, not decoration). Headings under about 24px use -0.01em. All OFL, self-hosted in `docs/fonts/` (not from Google Fonts, so visitors' addresses aren't sent to a third party).
 
 ## Imagery
 
@@ -44,16 +44,16 @@ Share image: `docs/og-image.png` (1200×630), rendered from `brand/og.html` (hea
 
 ## Components
 
-- **Header (every page):** sticky, translucent with blur where supported; wordmark, What we do · Products · About, theme toggle, and "Contact" as the one button. Up to 960px: wordmark, theme toggle and "Menu", a `<details>` that opens without JavaScript (with JavaScript it also closes on a choice, on Escape and on a click outside). The current page's link carries `aria-current="page"`.
+- **Header (every page):** sticky, translucent with blur where supported; wordmark, What we do · Products · About, theme toggle, and "Contact" as the one button. Up to 960px: wordmark, theme toggle and "Menu", a `<details>` inside its own `<nav aria-label="Main">` that opens without JavaScript (with JavaScript it also closes on a choice, on Escape, on a click outside and when focus leaves it). The desktop nav and the phone nav are never displayed together, so only one "Main" landmark is exposed at a time. The current page's link carries `aria-current="page"`.
 - **Hero:** headline (max 4.5rem over 15ch), lede, "See our products" and "About the company". Right: the product index, a bordered panel listing each product with its status and one line.
 - **Compare table (What we do):** a real `<table>` with caption and row headers: Today and With our product, one row per industry; grey dots before, copper dots after. Up to 760px each row becomes a block and the column names come from `data-label`.
 - **Product row (Products):** identity on the left (status, name, who it is for, link), sticky on wide screens; on the right the problem, a "What is new" icon list, and a flow.
 - **Flow:** an `<ol>` of steps joined by a hairline: across from 760px, down on phones. Inside OneMuster it sits in the presence-check panel (`.check`), which ends with the server line and a grey privacy strip.
 - **Steps (How we work):** four numbered columns (two at 760–1099px, one on phones), each with a dashed rule and a OneMuster example.
 - **Pair (Built for India, How we handle data):** two plain lists side by side, term and definition on the left, check marks on the right.
-- **Company strip:** three short routes (Jyka Labs LLP, Investors and partners, Careers) split by vertical hairlines, no boxes. "Ask for the deck" and "Write to us" choose the form's topic.
-- **Contact:** three audience cards that pick the topic, bring the form into view and focus it; the form with a live character count, inline errors, "Sending…", email fallback and success in place.
-- **About (`/about/`):** a sticky "On this page" list (hidden below 1000px; with JavaScript, a copper rule marks the section being read) beside one 46rem reading column; fact sheets (`dl.sheet`, two columns from 640px); a "Print or save as PDF" button (JavaScript only). The print stylesheet hides the header, contents, buttons and footer links, prints black on white, spells out web addresses and avoids breaks inside a section.
+- **Company strip:** removed (4 Dec 2026, fix round). "We do not take on software projects for other companies" moved into the Products intro; investors and careers are reached through the contact cards and the About page.
+- **Contact:** three audience cards (Product enquiries, Partnerships and investment, Careers; the same words as the form's topics) that pick the topic, bring the form into view and focus it; the chosen card is marked (`aria-current`) only when JavaScript runs. Without JavaScript the browser's own field checks apply (main.js sets `novalidate`); the form with a live character count, inline errors, "Sending…", email fallback and success in place.
+- **About (`/about/`):** a sticky "On this page" list (hidden below 1000px; with JavaScript, a copper rule marks the section being read) beside one 46rem reading column; fact sheets (`dl.sheet`, two columns from 640px); a "Print or save as PDF" button (JavaScript only). The print stylesheet adds a print-only line (jykalabs.com · Jyka Labs LLP · support@jykalabs.com) above the title, hides the header, contents, buttons and footer links, prints black on white with the logo in its light colours, draws dots and status markers with borders so they print without backgrounds, and keeps the presence-check block and each fact-sheet row together.
 - **Simple pages (`thanks.html`, `404.html`):** the same header and footer with links from the site root, since the 404 page is served at any depth.
 
 Every bordered or tinted box keeps text at least 12px from its edges (status pills at least 8px across).

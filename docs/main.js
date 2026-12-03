@@ -5,7 +5,7 @@
   "use strict";
 
   var SUPPORT_EMAIL = "support@jykalabs.com";
-  var TOPICS = ["Our products", "Partnership or investment", "Joining Jyka Labs", "Something else"];
+  var TOPICS = ["Product enquiries", "Partnerships and investment", "Careers", "Something else"];
   var MESSAGE_MIN = 10;
   var MESSAGE_MAX = 5000;
   var TIMEOUT_MS = 20000;
@@ -54,6 +54,10 @@
     document.addEventListener("click", function (event) {
       if (!menu.contains(event.target)) closeMenu(false);
     });
+    // Tabbing out of the open menu closes it (a click elsewhere is handled above).
+    menu.addEventListener("focusout", function (event) {
+      if (event.relatedTarget && !menu.contains(event.relatedTarget)) closeMenu(false);
+    });
   }
 
   // ---------- About: print button, and the contents list marks the section being read ----------
@@ -87,6 +91,8 @@
   // ---------- Contact form ----------
   var form = document.getElementById("contact-form");
   if (!form) return;
+  // Without JavaScript the browser checks the fields itself; with it, the checks below take over with plainer messages.
+  form.noValidate = true;
 
   var send = document.getElementById("send");
   var status = document.getElementById("send-status");
@@ -102,8 +108,14 @@
 
   // Audience cards choose the topic, then bring the form into view and put the cursor in it.
   var audiences = Array.prototype.slice.call(document.querySelectorAll("a[data-topic]"));
+  // The card for the chosen topic is marked (only with JavaScript, since only then does choosing a card change the topic).
   var markAudience = function () {
-    audiences.forEach(function (a) { a.classList.toggle("is-selected", a.getAttribute("data-topic") === topic.value); });
+    audiences.forEach(function (a) {
+      var on = a.getAttribute("data-topic") === topic.value;
+      a.classList.toggle("is-selected", on);
+      if (on) a.setAttribute("aria-current", "true");
+      else a.removeAttribute("aria-current");
+    });
   };
   audiences.forEach(function (link) {
     link.addEventListener("click", function (event) {
@@ -123,6 +135,7 @@
     });
   });
   topic.addEventListener("change", markAudience);
+  markAudience();
 
   var fmt = function (n) { return n.toLocaleString("en-IN"); };
   function updateCounter() {
