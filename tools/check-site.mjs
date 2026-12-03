@@ -142,6 +142,42 @@ for (const page of pages) {
   for (const re of BANNED) if (re.test(text)) fail(`${rel(page)}: contains "${text.match(re)[0]}"`);
 }
 
+// Banned words also must not hide in alt text, labels, titles or meta content that screen readers and share cards show.
+for (const page of pages) {
+  const html = strip(read(page));
+  for (const m of html.matchAll(/\s(?:alt|aria-label|title|content|placeholder)="([^"]*)"/g)) {
+    for (const re of BANNED) if (re.test(m[1])) fail(`${rel(page)}: attribute text contains "${m[1].match(re)[0]}"`);
+  }
+}
+
+// The access key is present and shaped like a Web3Forms key (a UUID), so a blank or mangled key cannot ship.
+const accessKey = form.match(/name="access_key" value="([^"]*)"/)?.[1] ?? "";
+if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(accessKey)) fail("index.html: access_key is missing or not a Web3Forms key");
+
+// About repeats the presence check "plus the server, supervisor and privacy sentences" (content brief section 10, /about),
+// so each privacy statement made on home must also be on About.
+const plain = (html) => strip(html).replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ").replace(/&#8209;/g, "-").replace(/\s+/g, " ");
+if (existsSync(about)) {
+  const homeText = plain(read(home));
+  const aboutText = plain(read(about));
+  const PRIVACY = [
+    ["readings only at the moment of a check", /only at the moment of a check, never in the background/],
+    ["Wi-Fi networks and towers stored as one-way codes", /one-way codes/],
+    ["a guard can say no to the face check", /say no to the face check/],
+  ];
+  for (const [what, re] of PRIVACY) if (re.test(homeText) && !re.test(aboutText)) fail(`about/index.html: presence check is missing the privacy statement "${what}" that home makes`);
+}
+
+// The phone menu carries the main links, so it must sit inside a navigation landmark (the desktop <nav> is hidden on phones).
+for (const page of pages) {
+  const html = strip(read(page));
+  const menuAt = html.indexOf('class="menu"');
+  if (menuAt === -1) continue;
+  const before = html.slice(0, menuAt);
+  const navOpen = (before.match(/<nav\b/g) || []).length - (before.match(/<\/nav>/g) || []).length;
+  if (navOpen < 1) fail(`${rel(page)}: the phone menu is not inside a <nav> landmark`);
+}
+
 if (failures.length) {
   console.log(failures.map((f) => `FAIL  ${f}`).join("\n"));
   console.log(`\n${failures.length} check(s) failed`);
