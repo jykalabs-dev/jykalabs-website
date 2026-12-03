@@ -31,18 +31,19 @@ Confirmed by the founder:
 - **Built for India's operating realities**: products designed for how Indian businesses actually work: Hindi and regional languages, low-cost phones, patchy networks, and Indian law (data protection, GST).
 - **Practical software for unglamorous industries**: sectors that run on phone calls and paper (private security, cold chain) get proper tools.
 - **A product company, not an agency**: Jyka Labs builds and runs its own products end to end.
+- Jyka Labs is a digital innovation company: it designs, builds and operates software products; OneMuster and ThandiMandi are its first two.
 
-Assumption to confirm: the founder also wants companies that need software built to get in touch. This is reconciled as "we build our own products, and bring the same product discipline to a few companies who want one built", not as an agency offering.
+Settled by the founder (3 Dec 2026): Jyka Labs does not build software for other companies. The site offers no build-for-you work; contact topics are product enquiries, partnerships and investment, and careers.
 
 ## Operating Context
 
-- **OneMuster** (in development; shown as "Coming soon"): security and facility management for housing societies and workplaces. Security agencies plan duties, guards mark attendance with a selfie and location on a phone app that works offline (English, Hindi, Marathi), problems escalate through a chain of people on agreed timings, and monthly bills are prepared from the duties actually done, which the society can check. Societies can also look after equipment, service contracts and renewals.
+- **OneMuster** (in development; shown as "Coming soon"): security and facility management for housing societies and workplaces. Security agencies plan duties, guards mark attendance with a selfie and location on a phone app that works offline (English, Hindi, Marathi), problems escalate through a chain of people on agreed timings, and both sides see the same count of shifts at month end; OneMuster doesn't make bills or pay wages. Societies can also look after equipment, service contracts and renewals.
 - **ThandiMandi** (in development; shown as "Coming soon"): a refrigeration and cold-chain discovery platform for India. A directory of cold-chain companies, products, services and professionals (refrigeration, cold rooms, processing, logistics, maintenance); buyers post a requirement, the team screens it, and up to five screened companies respond; professionals show skills and certificates; guides and calculators. Its own words: "A discovery and information platform, not a marketplace."
 
 ## Capabilities and Constraints
 
 - Contact: the form, plus support@jykalabs.com shown beside it and in the footer (founder, 2026-11-15). No phone number, people's names or street address.
-- No legal name (LLP) or location shown for now (founder's decision).
+- The footer shows the legal name, Jyka Labs LLP; no location.
 - Both products are unreleased: never describe them as available, never show made-up users, figures, logos, testimonials or screenshots of demo data.
 - The form collects name, email, optional organisation and a message: the page needs a short notice of how that is used (DPDP Act 2023).
 - Must work without JavaScript as far as possible; Pages serves static files only.
