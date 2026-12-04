@@ -359,4 +359,5 @@ a:hover { color: var(--accent-primary-hover); }
 .talk-copy .section-head { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; align-items: start; }
 
 /* The trademark sign after OneMuster: small and raised, in the name's own colour and weight (founder, 5 Dec 2026). */
-.tm { font-size: 0.55em; line-height: 0; vertical-align: 0.55em; margin-left: 0.04em; font-style: normal; letter-spacing: 0; }
+/* Set in the body font: the display font draws ™ very wide (founder, 5 Dec 2026: TM is big). */
+.tm { font-family: var(--font-body); font-weight: 500; font-size: 0.6em; line-height: 0; vertical-align: 0.5em; margin-left: 0.06em; font-style: normal; letter-spacing: 0; }
